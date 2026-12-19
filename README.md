@@ -2,34 +2,53 @@
 Blinkit Quick-Commerce Delivery Bottleneck Diagnosis
 Project Description :
 This project focuses on analyzing delivery performance and identifying operational bottlenecks in Blinkit's quick-commerce delivery operations across Mumbai and Bengaluru.Blinkit aims to deliver customer orders within 10 minutes. However, the business has observed a decline in the percentage of orders meeting this delivery promise.
+
 Objective :
 The objective of this project is to analyze eight weeks of order data, identify the major factors contributing to delivery delays, and provide data-driven recommendations to improve delivery performance. The analysis focuses on understanding where delivery delays occur, why they happen, and which operational improvements should be prioritized.
+
 Order in which the files were run:
 •	python3 generate_data.py (unchanged; writes load_data.sql and prints the table counts)
 •	schema.sql (creates database blinkit_ops and the four tables)
 •	load_data.sql (in the same session / with blinkit_ops selected)
 •	queries.sql (Parts A, C and the D1-H2 query)
 •	python3 analysis.py (Part B; output saved in analysis_output.txt and pasted below)
+
 Printed by generate_data.py:
 {'clusters': 8, 'dark_stores': 17, 'categories': 6, 'orders': 4947}
-
 Self-check after loading: SUM(delivery_minutes) = 45822, SUM(order_value_inr) = 1826582. Both match the brief.
 
-
-
-
-
-
-PART A
+Part A — Database foundation in MySQL 
 Schema: see schema.sql (four tables, table-level FOREIGN KEY ... ON UPDATE CASCADE ON DELETE SET NULL on dark_stores.cluster_id, orders.store_id, orders.category_id) are created and mentioned in the sql script and runs without error on an empty server.
 The four row counts and the two sums are tabulated and are equal to the expected values.
-       
- 
+-- =====================  PART A  =====================
+SELECT COUNT(*) AS clusters_rows FROM clusters;
+# clusters_rows
+8
+
+SELECT COUNT(*) AS dark_stores_rows FROM dark_stores;
+# dark_stores_rows
+17
+
+SELECT COUNT(*) AS categories_rows FROM categories;
+# categories_rows
+6
+
+SELECT COUNT(*) AS orders_rows FROM orders;
+# orders_rows
+4947
+
+SELECT SUM(delivery_minutes) AS sum_delivery_minutes,
+       SUM(order_value_inr)  AS sum_order_value_inr
+FROM orders;
+# sum_delivery_minutes	sum_order_value_inr
+'45822'	'1826582'
+
 A4 a – Orders whose store does not exist:
 SELECT COUNT(*) AS orders_without_store
 FROM orders o
 LEFT JOIN dark_stores d ON o.store_id = d.store_id
 WHERE d.store_id IS NULL;
+
  
 A4b-- stores by order count (COUNT(orders.order_id))
 Select ds.store_id,ds.store_name,count(o.order_id) as OrderCount 
