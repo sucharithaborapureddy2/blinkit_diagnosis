@@ -20,6 +20,8 @@ Self-check after loading: SUM(delivery_minutes) = 45822, SUM(order_value_inr) = 
 Part A — Database foundation in MySQL 
 Schema: see schema.sql (four tables, table-level FOREIGN KEY ... ON UPDATE CASCADE ON DELETE SET NULL on dark_stores.cluster_id, orders.store_id, orders.category_id) are created and mentioned in the sql script and runs without error on an empty server.
 The four row counts and the two sums are tabulated and are equal to the expected values.
+
+
 -- =====================  PART A  =====================
 SELECT COUNT(*) AS clusters_rows FROM clusters;
 # clusters_rows
@@ -48,18 +50,54 @@ SELECT COUNT(*) AS orders_without_store
 FROM orders o
 LEFT JOIN dark_stores d ON o.store_id = d.store_id
 WHERE d.store_id IS NULL;
-
- 
+# orders_without_store
+0 
 A4b-- stores by order count (COUNT(orders.order_id))
 Select ds.store_id,ds.store_name,count(o.order_id) as OrderCount 
 from dark_stores ds LEFT join  orders o on ds.store_id = o.store_id
 group by ds.store_id,ds.store_name ORDER BY OrderCount ASC, ds.store_id;
- 
+ # store_id	store_name	OrderCount
+17	'Thane East Pilot DS-17'	0
+16	'Bannerghatta DS-16'	197
+8	'Mulund DS-8'	206
+7	'Thane West DS-7'	241
+15	'Electronic City DS-15'	242
+6	'Nerul DS-6'	267
+3	'Colaba DS-3'	284
+14	'MG Road DS-14'	308
+12	'Marathahalli DS-12'	309
+5	'Vashi DS-5'	322
+4	'Worli DS-4'	331
+11	'Whitefield DS-11'	337
+1	'Andheri West DS-1'	339
+10	'HSR Layout DS-10'	352
+13	'Indiranagar DS-13'	378
+2	'Bandra West DS-2'	413
+9	'Koramangala DS-9'	421
+
 A4c — same query with COUNT(*)
 Select ds.store_id,ds.store_name,count(*) as OrderCount 
 from dark_stores ds LEFT join  orders o on ds.store_id = o.store_id
 group by ds.store_id,ds.store_name ORDER BY OrderCount ASC, ds.store_id;
- 
+ # store_id	store_name	OrderCount
+17	'Thane East Pilot DS-17'	1
+16	'Bannerghatta DS-16'	197
+8	'Mulund DS-8'	206
+7	'Thane West DS-7'	241
+15	'Electronic City DS-15'	242
+6	'Nerul DS-6'	267
+3	'Colaba DS-3'	284
+14	'MG Road DS-14'	308
+12	'Marathahalli DS-12'	309
+5	'Vashi DS-5'	322
+4	'Worli DS-4'	331
+11	'Whitefield DS-11'	337
+1	'Andheri West DS-1'	339
+10	'HSR Layout DS-10'	352
+13	'Indiranagar DS-13'	378
+2	'Bandra West DS-2'	413
+9	'Koramangala DS-9'	421
+
 With COUNT(*) store 17 shows 1 instead of 0 because the LEFT JOIN keeps it as one row of the joined result (with NULL in every orders column), and COUNT(*) counts rows, not real orders. COUNT(orders.order_id) skips NULLs, so it returns 0 for a store that has no orders, which is the correct count.
 A5 . -- Transaction Demonstration A5
 START TRANSACTION;
@@ -67,13 +105,21 @@ SELECT COUNT(*) AS store16_week8_orders FROM orders
 WHERE store_id = 16 AND order_week = 8;
 -- Deleting the orders of store 16 and week  8
 DELETE FROM orders WHERE store_id = 16 AND order_week = 8;
-
 -- listing the orders count (4947 - 33) after deleting
 SELECT COUNT(*) AS orders_after_delete FROM orders;
 ROLLBACK;
 -- listing the orders count (4947 - 33) after rolling back
 SELECT COUNT(*) AS orders_after_rollback FROM orders;
-     
+
+# store16_week8_orders 
+33
+# orders_after_delete
+4914
+# orders_after_rollback
+4947
+# city	orders	compliance_pct	avg_delivery_minutes
+'Bengaluru'	2544	'78.9'	'9.15'
+'Mumbai'	2403	'74.3'	'9.39'
 PART B
 
 
