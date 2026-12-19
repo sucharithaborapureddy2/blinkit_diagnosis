@@ -18,7 +18,7 @@ FROM orders;
 Select count(*) AS orders_without_store 
 from orders o LEFT join dark_stores ds 
 on o.store_id = ds.store_id
-where o.store_id is NULL;
+where ds.store_id is NULL;
 
 -- A4b
 -- 17, 'Thane East Pilot DS-17' (Store ID : 17 has zero rows)
