@@ -19,14 +19,14 @@ def day_part(hour):
     else:
       return "Late night"
 
-hours = [6, 10, 11, 15, 16, 20, 21, 23]
-for hour in hours:
-    print(hour, day_part(hour))
+print("=== Task 1: day parts ===")
+for h in [6, 10, 11, 15, 16, 20, 21, 23]:
+    print("hour {:>2} -> {}".format(h, day_part(h)))
 mismatch = 0
 for o in orders:
  if o["day_part"] != day_part(o["order_hour"]):
   mismatch += 1
-
+print()
 print("Orders whose stored day_part differs from day_part(order_hour):", mismatch)
 
 #Task 2 Create Lookups among clusters,stores and categories
@@ -42,9 +42,11 @@ for c in categories:
   categories_info[c["category_id"]] = c["category_name"]
 
 stores_with_orders = set()
+print("=== Task 2: look-ups ===")
 # Building stores with orders
 for o in orders:
   stores_with_orders.add(o["store_id"])
+print("Stores with no orders:")
 for s in stores_info:
     if s not in stores_with_orders:
       print(s, stores_info[s])
@@ -218,7 +220,7 @@ print("{:<30} {:<11} {:>7} {:>10} {:>6}".format(
 for key in minimal3:
     print("{:<30} {:<11} {:>7} {:>10.1f} {:>6}".format(
         key[0], key[1], cell_stats[key][0], cell_stats[key][1], late_of[key]))
-    
+
    # ===== Task 7: which stage is slow, is a category responsible? ============
 print()
 print("=== Task 7: stage and category diagnosis ===")
@@ -238,7 +240,7 @@ print("All orders: mean pick = {:.2f}, mean ride = {:.2f}".format(all_pick, all_
 stage_label = {}
 category_driven = {}
 for i, key in enumerate(minimal3, start=1):
-    cell_rows = cells[key]   
+    cell_rows = cells[key]
     mp = mean_of(cell_rows, "pick_minutes")
     mr = mean_of(cell_rows, "ride_minutes")
     pe = mp - all_pick
@@ -283,7 +285,7 @@ for i, key in enumerate(minimal3, start=1):
                     others.append(r)
             print("  {}: mean pick = {:.2f} vs mean pick of the cell's other orders = {:.2f}".format(
                 cat, mean_of(in_cat, "pick_minutes"), mean_of(others, "pick_minutes")))
-            
+
  # ===== Task 8: is the decline only these three cells? =====================
 print()
 print("=== Task 8: weeks 1-2 vs weeks 7-8 ===")
@@ -318,4 +320,4 @@ ot = [r for r in rows if not (r["cluster_name"] == "Koramangala-HSR" and r["day_
       and r["category_name"] != "Fresh Produce"]
 print("  Fresh Produce: orders={}, compliance={:.1f}%".format(len(fp), pct(fp)))
 print("  All other:     orders={}, compliance={:.1f}%".format(len(ot), pct(ot)))
-print("  Difference (other - Fresh Produce) = {:.1f} points".format(pct(ot) - pct(fp))) 
+print("  Difference (other - Fresh Produce) = {:.1f} points".format(pct(ot) - pct(fp)))
