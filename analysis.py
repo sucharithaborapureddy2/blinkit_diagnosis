@@ -311,6 +311,31 @@ for city in ["Mumbai", "Bengaluru"]:
         e, l = pct(early), pct(late)
         print("  {:<28} weeks 1-2: n={:>4}, {:>5.1f}%   weeks 7-8: n={:>4}, {:>5.1f}%   fall = {:.1f} pts".format(
             label, len(early), e, len(late), l, e - l))
+        
+        
+# ===== Extra numbers used by Part D (all derived here, nothing typed in) ===
+print()
+print("=== Pattern Table Rows ===")
+n_all = len(rows)
+late_three = 0
+n_three = 0
+for key in minimal3:
+    late_three += late_of[key]
+    n_three += cell_stats[key][0]
+print("Share of all late orders in the three patterns: {} / {} = {:.1f}%".format(
+    late_three, total_late, 100 * late_three / total_late))
+print("Share of all orders in the three patterns: {} / {} = {:.1f}%".format(
+    n_three, n_all, 100 * n_three / n_all))
+outside = [r for r in rows if (r["cluster_name"], r["day_part"]) not in threeCells]
+b = pct(outside)
+print("B = compliance of orders outside the three patterns: {} orders, {:.4f}% -> {:.1f}%".format(
+    len(outside), b, b))
+for key in minimal3:
+    st = cell_stats[key]
+    gain = st[0] * (b - st[1]) / 100
+    print("Expected gain {} / {}: {} x ({:.4f} - {:.4f}) / 100 = {:.2f} -> {}".format(
+        key[0], key[1], st[0], b, st[1], gain, round(gain)))
+
 # D1-H2: Fresh Produce vs all other orders, outside Koramangala-HSR Afternoon
 print()
 print("D1-H2 (Python version): outside the Koramangala-HSR / Afternoon cell")
