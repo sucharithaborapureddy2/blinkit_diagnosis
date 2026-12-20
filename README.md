@@ -553,60 +553,188 @@ Rows of SHOW INDEX FROM orders that belong to the new index:
 | idx_orders_store_hour | 1            | store_id    |
 | idx_orders_store_hour | 2            | order_hour  |
 
-C10c
-•	SELECT * FROM orders WHERE store_id = 5 — yes, efficient. store_id is the leftmost column of the index, so the index is read from its left end and a left-to-right prefix is enough.
-•	SELECT * FROM orders WHERE store_id = 5 AND order_hour = 19 — yes, the most efficient. Both columns are used left to right (store_id first, then order_hour), so the index narrows straight to the matching rows.
-•	SELECT * FROM orders WHERE order_hour = 19 — no. order_hour is the second column; with no filter on the leftmost column store_id the index cannot be searched left to right, so MySQL falls back to scanning the table (skip scan does not apply to SELECT *, which is not covered by the index).
 
+C10c
+```text
+| Query                                                           | Yes/No | Reason                                                                                                                                                                        |
+|-----------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| SELECT * FROM orders WHERE store_id = 5                         | Yes    | Efficient. store_id is the leftmost column of the index, <br>so the index is read from its left end <br>and a left-to-right prefix is enough.                                 |
+| SELECT * FROM orders WHERE store_id = 5<br> AND order_hour = 19 | Yes    | Yes, the most efficient. Both columns are used left to right<br> (store_id first, then order_hour),so the index narrows <br>straight to the matching rows.                    |
+| SELECT * FROM orders WHERE<br> order_hour = 19                  | No     | order_hour is the second column; with no filter on the <br>leftmost column store_id the index cannot be searched<br> left to right, so MySQL falls back to scanning the table |
+
+```
 D1 — Diagnosis
-Pattern table
-rank	cluster	city	day part	orders	compliance %	late orders	share of all late orders (%)	slow stage	category-driven
-1	Andheri-Bandra West	Mumbai	Evening	294	9.2	267	23.1	picking	no
-2	Whitefield-Marathahalli	Bengaluru	Morning	151	23.8	115	10.0	riding	no
-3	Koramangala-HSR	Bengaluru	Afternoon	214	59.8	86	7.4	picking	yes (Fresh Produce)
-                                           Total 	4947		468	
+```text
+1.Pattern table
+| rank | cluster                 | city      | day part  | orders | compliance % | late orders | share of all late orders (%) | slow stage | category-driven     |
+|------|-------------------------|-----------|-----------|--------|--------------|-------------|------------------------------|------------|---------------------|
+| 1    | Andheri-Bandra West     | Mumbai    | Evening   | 294    | 9.2          | 267         | 23.1                         | picking    | no                  |
+| 2    | Whitefield-Marathahalli | Bengaluru | Morning   | 151    | 23.8         | 115         | 10.0                         | riding     | no                  |
+| 3    | Koramangala-HSR         | Bengaluru | Afternoon | 214    | 59.8         | 86          | 7.4                          | picking    | yes (Fresh Produce) |
 
 The three patterns together: 659 of 4947 orders (13.3%) and 468 of 1155 late orders (40.5%).
-Note on the 100-order rule: the lowest-compliance cell overall is Thane-Mulund / Late night at 10.2%, but it has only 49 orders, so it is excluded from the patterns by the rule. It is worth monitoring as volume grows.
+Note on the 100-order rule: the lowest-compliance cell overall is Thane-Mulund / Late night at 10.2%,
+but it has only 49 orders, so it is excluded from the patterns by the rule. It is worth monitoring as volume grows.
+```
+ ### Hypothesis tests
+ 
+**H1 — "In each of the three bottleneck patterns the delay comes from one stage only."**
+ 
+- Hypothesis: the delay comes from one stage only, judged per pattern.
+- Test: Part B task 7 (stage excesses over the all-orders means: pick 3.86, ride 5.40).
+- Numbers: Andheri-Bandra West / Evening: pick +3.73, ride +0.05. Whitefield-Marathahalli / Morning: pick −0.28, ride +2.92. Koramangala-HSR / Afternoon: pick +0.97, ride −0.25.
+- Verdict: **Confirmed** for all three patterns (exactly one stage has an excess of at least 0.5 minute in each).
+ 
+Interpretation: two cells are slow inside the store (picking) and one is slow on the road (riding), so they need different fixes.
+ 
+**H2 — "Fresh Produce orders are slow in every cluster, not in one place only."**
+ 
+- Hypothesis: Fresh Produce is slow everywhere.
+- Test: `-- D1-H2` query in `queries.sql` (both groups computed outside Koramangala-HSR / Afternoon); output below.
+- Numbers: Fresh Produce 77.4% vs all other categories 77.4% (difference 0.1 point, from the unrounded Python check in Part B output).
+- Verdict: **Rejected** (difference is under 2 points).
+ 
+Interpretation: Fresh Produce is only slow inside Koramangala-HSR in the afternoon (8.5% compliance in that cell); elsewhere it performs like every other category.
 
+```sql
+SELECT CASE WHEN k.category_name = 'Fresh Produce' THEN 'Fresh Produce'
+            ELSE 'All other categories' END AS category_group,
+       COUNT(*) AS orders,
+       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
+FROM orders o
+JOIN dark_stores d ON o.store_id = d.store_id
+JOIN clusters c ON d.cluster_id = c.cluster_id
+JOIN categories k ON o.category_id = k.category_id
+WHERE NOT (c.cluster_name = 'Koramangala-HSR' AND o.day_part = 'Afternoon')
+GROUP BY CASE WHEN k.category_name = 'Fresh Produce' THEN 'Fresh Produce'
+              ELSE 'All other categories' END
+ORDER BY category_group;
+```
+ 
+| category_group | orders | compliance_pct |
+|---|---|---|
+| All other categories | 3646 | 77.4 |
+| Fresh Produce | 1087 | 77.4 |
 
+**H3 — "The three bottleneck patterns explain the fall in compliance between weeks 1–2 and weeks 7–8 in both cities."**
+ 
+- Hypothesis: removing the three patterns removes the fall in each city.
+- Test: Part B task 8 (falls computed from unrounded values).
+- Numbers: Mumbai: all orders 80.8% → 66.7% (fall 14.2); outside the three patterns 87.7% → 77.5% (fall 10.2). Bengaluru: all orders 84.9% → 72.6% (fall 12.2); outside the three patterns 89.1% → 78.0% (fall 11.1).
+- Verdict: **Rejected** in both cities (the fall outside the patterns is 5 points or more).
+ 
+Interpretation: removing the three patterns takes away only 4.0 of Mumbai's 14.2 points (about 28%) and 1.1 of Bengaluru's 12.2 points (about 9%). A decline of roughly 10 points in Mumbai and 11 in Bengaluru remains that the three fixes will not address. Outside the patterns the mean pick time rises every week (3.13 → 3.94 minutes, weeks 1 to 8) while the mean ride time stays flat (about 5.3), so the remaining decline is network-wide and sits in picking.
+ 
+### Diagnosis summary
+ 
+Three of 32 cells account for 13.3% of orders but 40.5% of all late orders (468 of 1,155). (1) Andheri-Bandra West, Evening: 9.2% compliance; picking is slow (+3.73 min); no category is responsible. (2) Whitefield-Marathahalli, Morning: 23.8%; the rider's journey is slow (+2.92 min); no category is responsible. (3) Koramangala-HSR, Afternoon: 59.8%; picking is slow, driven by Fresh Produce (8.5% compliance; 7.52 vs 3.49 pick minutes for other orders). Fresh Produce is not slow elsewhere. The three cells do not explain the whole decline: outside them compliance still fell about 10 points in Mumbai and 11 in Bengaluru between weeks 1–2 and 7–8, with pick time rising weekly, so a network-wide picking issue remains. Priority by late orders recovered: Andheri evening, Whitefield morning, Koramangala afternoon.
 
-
-
-
-H1 — "In each of the three bottleneck patterns the delay comes from one stage only."
-•	Hypothesis: the delay comes from one stage only, judged per pattern.
-•	Test: Part B task 7 (stage excesses over the all-orders means: pick 3.86, ride 5.40).
-•	Numbers: 
-Cell	Pick excess	Ride excess	What it means
-Andheri-Bandra West, Evening	+3.73	+0.05	Picking is about 3.7 min too slow. Riding is normal.
-Whitefield-Marathahalli, Morning	−0.28	+2.92	Picking is fine. Riding is about 2.9 min too slow.
-Koramangala-HSR, Afternoon	+0.97	−0.25	Picking is about 1 min too slow. Riding is slightly faster than normal.
-
-•	Verdict: Confirmed for all three patterns (exactly one stage has an excess of at least 0.5 minute in each).
-Interpretation: Each bottleneck has one clearly identifiable delayed stage. Two patterns are affected by store picking operations, while one is affected by rider travel. Therefore, Blinkit should apply targeted operational improvements rather than a common solution across all three locations.
-•	Andheri evening and Koramangala afternoon are slow inside the store. Fix them with more pickers or a better picking process.
-•	Whitefield morning is slow on the road. Fix it with more riders or shorter delivery distances.
-H2 — "Fresh Produce orders are slow in every cluster, not in one place only."
-•	Hypothesis: Fresh Produce is slow everywhere.
-•	Test: -- D1-H2 query in queries.sql (both groups computed outside Koramangala-HSR / Afternoon); output below.
-
-# category_group	orders	compliance_pct
-'All other categories'	3646	'77.4'
-'Fresh Produce'	1087	'77.4'
-•	Numbers: Fresh Produce 77.4% vs all other categories 77.4% (difference 0.1 point, from the unrounded Python check in Part B output).
-D1-H2 (Python version): outside the Koramangala-HSR / Afternoon cell
-  Fresh Produce: orders=1087, compliance=77.4%
-  All other:     orders=3646, compliance=77.4%
-  Difference (other - Fresh Produce) = 0.1 points
-•	Verdict: Rejected (difference is under 2 points).
-The difference is about 0.1, which is under 2, so the hypothesis is Rejected.
-Interpretation
-Fresh Produce is not a slow category in general. Outside one cell it performs like everything else. The trouble is in one place only:
-•	Koramangala-HSR in the afternoon, where Fresh Produce is on time just 8.5% of the time.
-•	In the same cell, Fresh Produce orders spend about 7.5 minutes being picked, against about 3.5 minutes for other categories.
-H3 — "The three bottleneck patterns explain the fall in compliance between weeks 1–2 and weeks 7–8 in both cities."
-
-
+## D2 — Dashboard specification
+ 
+**Regional Ops Review** — four sheets. Roles: *Dimension* = categorical field used to group or colour; *Measure* = aggregated numeric value. Compliance % = 100 × SUM(within_10_min) ÷ COUNT(*).
+ 
+### Sheet 1 — Weekly compliance by city
+ 
+- Chart type: line chart
+- Fields: `order_week` (Dimension), `city` (Dimension), `compliance_pct` (Measure: 100 × SUM(within_10_min) ÷ COUNT(*)), `orders` (Measure: COUNT(*), tooltip only)
+- Horizontal axis: order_week (1–8). Vertical axis: compliance %. Colour: city (one line per city).
+- Data: query C8
+ 
+| order_week | Bengaluru orders | Bengaluru compliance % | Mumbai orders | Mumbai compliance % |
+|---|---|---|---|---|
+| 1 | 273 | 85.0 | 287 | 83.6 |
+| 2 | 289 | 84.8 | 287 | 78.0 |
+| 3 | 296 | 83.1 | 297 | 75.8 |
+| 4 | 302 | 78.5 | 308 | 75.6 |
+| 5 | 339 | 80.2 | 288 | 74.7 |
+| 6 | 347 | 77.2 | 297 | 74.7 |
+| 7 | 343 | 72.6 | 317 | 62.8 |
+| 8 | 355 | 72.7 | 322 | 70.5 |
+ 
+Conclusion: compliance falls in both cities across the eight weeks (Bengaluru 85.0% → 72.7%, Mumbai 83.6% → 70.5%), so this is a sustained slide and not a one-off week.
+ 
+### Sheet 2 — Compliance by hour
+ 
+- Chart type: bar chart
+- Fields: `order_hour` (Dimension), `compliance_pct` (Measure), `orders` (Measure: COUNT(*), bar label/tooltip)
+- Horizontal axis: order_hour (6–23). Vertical axis: compliance %. Colour: single colour (no colour field).
+- Data: query C2
+ 
+| order_hour | orders | compliance_pct | avg_delivery_minutes |
+|---|---|---|---|
+| 6 | 61 | 77.0 | 8.95 |
+| 7 | 116 | 86.2 | 8.84 |
+| 8 | 291 | 77.0 | 9.27 |
+| 9 | 391 | 73.9 | 9.32 |
+| 10 | 222 | 76.6 | 9.35 |
+| 11 | 239 | 80.3 | 9.03 |
+| 12 | 320 | 79.7 | 9.09 |
+| 13 | 363 | 77.7 | 9.08 |
+| 14 | 226 | 84.1 | 9.05 |
+| 15 | 190 | 81.6 | 9.14 |
+| 16 | 255 | 75.3 | 9.45 |
+| 17 | 273 | 74.7 | 9.49 |
+| 18 | 428 | 72.9 | 9.41 |
+| 19 | 559 | 73.2 | 9.43 |
+| 20 | 446 | 74.7 | 9.39 |
+| 21 | 306 | 75.8 | 9.23 |
+| 22 | 170 | 82.9 | 8.99 |
+| 23 | 91 | 71.4 | 9.3 |
+ 
+Conclusion: compliance is lowest in the evening peak (hour 18 is the lowest hour with at least 100 orders, 72.9%) but no hour is dramatically worse than the rest, so hour alone does not locate the problem and the cluster-by-day-part view on Sheet 3 is needed.
+ 
+### Sheet 3 — Cluster by day-part heat map
+ 
+- Chart type: heat map
+- Fields: `cluster_name` (Dimension, rows), `day_part` (Dimension, columns: Morning, Afternoon, Evening, Late night), `compliance_pct` (Measure, colour intensity), `orders` (Measure: COUNT(*), cell label), `qualifies` (Dimension: orders ≥ 100, used to mark cells)
+- Rows: cluster_name. Columns: day_part. Colour: compliance % (low = dark red, high = green). Every cell is labelled with its order count; cells with fewer than 100 orders carry the marker † and are drawn hatched.
+- Data: all 32 cells from Part B task 5 (same GROUP BY cluster_name, day_part as C5 without the HAVING filter)
+ 
+| cluster_name | Morning | Afternoon | Evening | Late night |
+|---|---|---|---|---|
+| Andheri-Bandra West | 78.9% (n=166) | 82.0% (n=205) | 9.2% (n=294) | 79.3% (n=87) † |
+| South Mumbai | 88.8% (n=125) | 94.8% (n=174) | 91.9% (n=260) | 91.1% (n=56) † |
+| Navi Mumbai | 84.4% (n=122) | 80.4% (n=158) | 82.8% (n=238) | 85.9% (n=71) † |
+| Thane-Mulund | 80.0% (n=110) | 82.9% (n=111) | 85.3% (n=177) | 10.2% (n=49) † |
+| Koramangala-HSR | 88.4% (n=172) | 59.8% (n=214) | 83.6% (n=293) | 85.1% (n=94) † |
+| Whitefield-Marathahalli | 23.8% (n=151) | 79.3% (n=174) | 81.0% (n=247) | 81.1% (n=74) † |
+| Indiranagar-CBD | 92.3% (n=156) | 91.0% (n=177) | 89.7% (n=271) | 84.1% (n=82) † |
+| Electronic City-Bannerghatta | 82.3% (n=79) † | 76.0% (n=125) | 81.8% (n=181) | 79.6% (n=54) † |
+ 
+† = fewer than 100 orders (not a qualifying cell).
+ 
+Conclusion: three cells stand out in dark red (Andheri-Bandra West Evening 9.2%, Whitefield-Marathahalli Morning 23.8%, Koramangala-HSR Afternoon 59.8%), while almost every other cell sits at about 76–95%; the one other very low cell, Thane-Mulund Late night (10.2%), rests on only 49 orders.
+ 
+### Sheet 4 — Where the late orders come from
+ 
+- Chart type: pie chart
+- Fields: `segment` (Dimension: the three bottleneck patterns and "All other cells"), `late_orders` (Measure: COUNT of orders with delivery_minutes > 10; segment size)
+- Segments: four. Segment size: late-order count. Label: share of all late orders (%) (segment late orders ÷ total late orders × 100).
+- Data: C9 (three patterns) and C9b (total late orders = 1155; "All other cells" = 1155 − 468 = 687)
+ 
+| segment | late orders | share of all late orders (%) |
+|---|---|---|
+| Andheri-Bandra West / Evening | 267 | 23.1 |
+| Whitefield-Marathahalli / Morning | 115 | 10.0 |
+| Koramangala-HSR / Afternoon | 86 | 7.4 |
+| All other cells | 687 | 59.5 |
+ 
+Conclusion: three of 32 cells (13.3% of orders) produce 40.5% of all late orders, so fixing them is the highest-leverage move, but the remaining 59.5% shows the problem is not confined to them.
+ 
+## D3 — Prioritised fixes
+ 
+**B** = compliance % of all orders outside the three bottleneck patterns. Derivation: all 4947 orders, of which 1155 are late (C9b), so 3792 are compliant. The three patterns hold 659 orders and 468 late orders (C5, C9), so 191 compliant. Outside the patterns: 4947 − 659 = 4288 orders and 3792 − 191 = 3601 compliant, so B = 100 × 3601 ÷ 4288 = 83.98% → **B = 84.0%** (matches the "B =" line in the Part B output).
+ 
+Expected gain = orders in cell × (B − current compliance %) ÷ 100 (late orders recovered over the eight weeks), ranked largest first.
+ 
+| priority | target cell | evidence | concrete action | target and expected gain | effort | side-effect or risk | how success will be verified |
+|---|---|---|---|---|---|---|---|
+| 1 | Andheri-Bandra West / Evening | Picking is the slow stage: mean pick 7.59 min, +3.73 over the network; ride excess only +0.05. Not category-driven (every category 6.5–13.9% compliance). Compliance 9.2% on 294 orders; 267 late orders = 23.1% of all late orders. C7 flags both of its stores (DS-1 52.2%, DS-2 52.8%). | Add pick capacity inside DS-1 and DS-2 for 16:00–20:59 (extra pickers on the evening shift, and a second pack-out station) so evening staffing matches the better-performing stores. | Target: raise compliance from 9.2% to B = 84.0%. Gain = 294 × (84.0 − 9.2) ÷ 100 = 294 × 0.748 = 219.9 → **220 late orders recovered**. | Medium: needs a roster change at two stores, but no new infrastructure. | Extra evening labour cost, and the picking bottleneck could move to packing or handover if only pickers are added. | Re-run C5 and Part B task 7; watch the cell's compliance rising towards 84.0% and its mean pick time falling towards the network 3.86 min. |
+| 2 | Whitefield-Marathahalli / Morning | Riding is the slow stage: mean ride 8.32 min, +2.92 over the network; pick excess −0.28. Not category-driven. Compliance 23.8% on 151 orders; 115 late orders = 10.0% of all late orders. | Add rider supply for 06:00–10:59 for the Whitefield and Marathahalli stores (morning rider shifts or incentives) and tighten the morning delivery radius so rides stay short. | Target: raise compliance from 23.8% to B = 84.0%. Gain = 151 × (84.0 − 23.8) ÷ 100 = 151 × 0.602 = 90.9 → **91 late orders recovered**. | High: needs rider recruitment or incentives and a change to the delivery radius, both costly and slow to take effect. | A smaller radius can reduce serviceable area or order volume in the morning. | Re-run C5 and Part B task 7; watch the cell's compliance and mean ride minutes falling towards the network 5.40 min. |
+| 3 | Koramangala-HSR / Afternoon | Picking is the slow stage (pick +0.97, ride −0.25) and it is category-driven: Fresh Produce has 8.5% compliance on 71 orders (gap 51.4 points) with mean pick 7.52 min vs 3.49 min for the cell's other orders. Cell compliance 59.8% on 214 orders; 86 late orders = 7.4% of all late orders. | Change how Fresh Produce is picked at Koramangala and HSR Layout stores during 11:00–15:59: a dedicated fresh-produce pick station with pre-sorted, pre-weighed stock before the lunch peak. | Target: raise compliance from 59.8% to B = 84.0%. Gain = 214 × (84.0 − 59.8) ÷ 100 = 214 × 0.242 = 51.8 → **52 late orders recovered**. | Low: a layout and stock-prep change inside two stores with no hiring. | Pre-weighed produce can raise wastage and spoilage if demand is overestimated. | Re-run Part B task 7 for this cell; watch the Fresh Produce compliance (8.5%) and pick time (7.52 min) and re-run C5 for the cell towards 84.0%. |
+ 
+ 
+Total expected recovery: 220 + 91 + 52 = 363 late orders out of 1,155 (31.4%). Because H3 was rejected, even full success on these three cells leaves the network-wide rise in pick time (which still lowers compliance by about 10 points outside the patterns) unaddressed.
+ 
 
 
