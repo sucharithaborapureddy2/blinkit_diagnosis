@@ -1,9 +1,10 @@
 # blinkit_diagnosis
+```text
 Blinkit Quick-Commerce Delivery Bottleneck Diagnosis
 Project Description :
 This project focuses on analyzing delivery performance and identifying operational bottlenecks in Blinkit's quick-commerce delivery operations across Mumbai and Bengaluru.Blinkit aims to deliver customer orders within 10 minutes. However, the business has observed a decline in the percentage of orders meeting this delivery promise.
 
-Objective :
+**Objective:**
 The objective of this project is to analyze eight weeks of order data, identify the major factors contributing to delivery delays, and provide data-driven recommendations to improve delivery performance. The analysis focuses on understanding where delivery delays occur, why they happen, and which operational improvements should be prioritized.
 
 Order in which the files were run:
@@ -21,7 +22,7 @@ Part A — Database foundation in MySQL
 Schema: see schema.sql (four tables, table-level FOREIGN KEY ... ON UPDATE CASCADE ON DELETE SET NULL on dark_stores.cluster_id, orders.store_id, orders.category_id) are created and mentioned in the sql script and runs without error on an empty server.
 The four row counts and the two sums are tabulated and are equal to the expected values.
 
-
+```
 -- =====================  PART A  =====================
 ### Row counts and sums (A3)
  
