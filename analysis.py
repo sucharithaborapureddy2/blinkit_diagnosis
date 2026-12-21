@@ -65,15 +65,15 @@ def segment_stats(rows):
     n = len(rows)
     total = 0
     cnt_delivery = {}
-    cnt_within_10 = 0
+    compliant = 0
     for r in rows:
-      if r['delivery_minutes'] < 10:
-        cnt_within_10 += 1
-      total+= r['delivery_minutes']
-      cnt_delivery[r['delivery_minutes']] = cnt_delivery.get(r['delivery_minutes'],0) + 1
-
-   # calculating the stats
-    compliant_percent  = (cnt_within_10*100)/n
+        d = r["delivery_minutes"]
+        if d <= 10:
+            compliant += 1
+        total += d
+        cnt_delivery[d] = cnt_delivery.get(d, 0) + 1
+        # calculating the stats
+    compliance_pct = 100 * compliant / n
     mean  = total/n
     sq = 0
     for r in rows:
@@ -85,7 +85,7 @@ def segment_stats(rows):
         if cnt_delivery[value] > best:
             best = cnt_delivery[value]
             mode = value
-    return (n,compliant_percent, mean, std_dev, mode)
+    return (n,compliance_pct, mean, std_dev, mode)
 
 print()
 print("=== Task 3: segment_stats ===")
@@ -93,8 +93,8 @@ t = segment_stats(rows)
 print("All orders (n, compliance %, mean, std dev, mode): ({}, {:.1f}, {:.2f}, {:.2f}, {})".format(
     t[0], t[1], t[2], t[3], t[4]))
 
-compl_rows = [row["order_id"] for row in rows if row["delivery_minutes"] > 10]
-print("Orders where computed compliant flag disagrees with within_10_min:", len(compl_rows))
+disagree = len([r for r in rows if (r["delivery_minutes"] <= 10) != r["within_10_min"]])
+print("Orders where computed compliant flag disagrees with within_10_min:", disagree)
 
 # Task 4 Creating Segment Tables
 def group_by_field(rows, field):
@@ -311,8 +311,8 @@ for city in ["Mumbai", "Bengaluru"]:
         e, l = pct(early), pct(late)
         print("  {:<28} weeks 1-2: n={:>4}, {:>5.1f}%   weeks 7-8: n={:>4}, {:>5.1f}%   fall = {:.1f} pts".format(
             label, len(early), e, len(late), l, e - l))
-        
-        
+
+
 # ===== Extra numbers used by Part D (all derived here, nothing typed in) ===
 print()
 print("=== Pattern Table Rows ===")
