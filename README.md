@@ -126,7 +126,15 @@ SELECT COUNT(*) AS orders_after_delete FROM orders;
 ROLLBACK;
 SELECT COUNT(*) AS orders_after_rollback FROM orders;
 ```
-PART B
+| step | count |
+|---|---|
+| orders of store 16 in week 8 (before delete) | 33 |
+| all orders after the DELETE | 4914 |
+| all orders after ROLLBACK | 4947 |
+ 
+The delete removed exactly 33 rows (4947 − 4914 = 33) and ROLLBACK restored all 4947. The delete used `WHERE store_id = 16 AND order_week = 8`, so MySQL Workbench's Safe Updates did not need to be turned off.
+
+## Part B output
 ```text
 === Task 1: day parts ===
 hour  6 -> Morning
@@ -138,6 +146,7 @@ hour 20 -> Evening
 hour 21 -> Late night
 hour 23 -> Late night
 
+Orders whose stored day_part differs from day_part(order_hour): 0
 === Task 2: look-ups ===
 Stores with no orders:
 17 ('Thane East Pilot DS-17', 'Thane-Mulund', 'Mumbai')
@@ -280,7 +289,8 @@ Pattern 3: Koramangala-HSR / Afternoon
   Home and Cleaning      orders=  25  compliance= 72.0%  gap= -24.8
   category-driven: yes
   Fresh Produce: mean pick = 7.52 vs mean pick of the cell's other orders = 3.49
- === Task 8: weeks 1-2 vs weeks 7-8 ===
+
+=== Task 8: weeks 1-2 vs weeks 7-8 ===
 
 Mumbai
   all orders                   weeks 1-2: n= 574,  80.8%   weeks 7-8: n= 639,  66.7%   fall = 14.2 pts
@@ -290,13 +300,18 @@ Bengaluru
   all orders                   weeks 1-2: n= 562,  84.9%   weeks 7-8: n= 698,  72.6%   fall = 12.2 pts
   outside the three patterns   weeks 1-2: n= 475,  89.1%   weeks 7-8: n= 590,  78.0%   fall = 11.1 pts
 
+=== Pattern Table Rows ===
+Share of all late orders in the three patterns: 468 / 1155 = 40.5%
+Share of all orders in the three patterns: 659 / 4947 = 13.3%
+B = compliance of orders outside the three patterns: 4288 orders, 83.9785% -> 84.0%
+Expected gain Andheri-Bandra West / Evening: 294 x (83.9785 - 1.3605) / 100 = 242.90 -> 243
+Expected gain Whitefield-Marathahalli / Morning: 151 x (83.9785 - 15.8940) / 100 = 102.81 -> 103
+Expected gain Koramangala-HSR / Afternoon: 214 x (83.9785 - 47.1963) / 100 = 78.71 -> 79
+
 D1-H2 (Python version): outside the Koramangala-HSR / Afternoon cell
   Fresh Produce: orders=1087, compliance=77.4%
   All other:     orders=3646, compliance=77.4%
   Difference (other - Fresh Produce) = 0.1 points
- 
-
-
 ```
 PART C
 ### C1 — By City
@@ -579,24 +594,27 @@ but it has only 49 orders, so it is excluded from the patterns by the rule. It i
 ```
  ### Hypothesis tests
  
-**H1 — "In each of the three bottleneck patterns the delay comes from one stage only."**
- 
-- Hypothesis: the delay comes from one stage only, judged per pattern.
-- Test: Part B task 7 (stage excesses over the all-orders means: pick 3.86, ride 5.40).
-- Numbers: Andheri-Bandra West / Evening: pick +3.73, ride +0.05. Whitefield-Marathahalli / Morning: pick −0.28, ride +2.92. Koramangala-HSR / Afternoon: pick +0.97, ride −0.25.
-- Verdict: **Confirmed** for all three patterns (exactly one stage has an excess of at least 0.5 minute in each).
- 
-Interpretation: two cells are slow inside the store (picking) and one is slow on the road (riding), so they need different fixes.
- 
-**H2 — "Fresh Produce orders are slow in every cluster, not in one place only."**
- 
-- Hypothesis: Fresh Produce is slow everywhere.
-- Test: `-- D1-H2` query in `queries.sql` (both groups computed outside Koramangala-HSR / Afternoon); output below.
-- Numbers: Fresh Produce 77.4% vs all other categories 77.4% (difference 0.1 point, from the unrounded Python check in Part B output).
-- Verdict: **Rejected** (difference is under 2 points).
- 
-Interpretation: Fresh Produce is only slow inside Koramangala-HSR in the afternoon (8.5% compliance in that cell); elsewhere it performs like every other category.
+## H1 — "In each of the three bottleneck patterns the delay comes from one stage only."
+```text
+Hypothesis: In each of the three problem cells, only one step (picking or riding) is causing the delay, not both.
+Test: Part B task 7. I compared each cell's average pick and ride time with the overall averages (pick 3.86 min, ride 5.40 min).
+Numbers:
+Andheri-Bandra West / Evening: pick +3.73 min, ride +0.05 min.
+Whitefield-Marathahalli / Morning: pick −0.28 min, ride +2.92 min.
+Koramangala-HSR / Afternoon: pick +0.97 min, ride −0.25 min.
+Verdict: Confirmed for all three. In each cell only one step is 0.5 minute or more above normal.
 
+Interpretation: Two cells are slow inside the store (picking) and one is slow on the road (riding), so each needs its own fix.
+```
+## H2 — "Fresh Produce orders are slow in every cluster, not in one place only."
+```text
+Hypothesis: Fresh Produce orders are late in every cluster, not just in one area.
+Test: The -- D1-H2 query in queries.sql. I left out the Koramangala-HSR Afternoon cell and compared Fresh Produce with all other categories.
+Numbers: Fresh Produce is on time 77.4% of the time (1,087 orders) and all other categories are on time 77.4% (3,646 orders). The difference is about 0.1 point, from the unrounded Python check in the Part B output.
+Verdict: Rejected, because the difference is under 2 points.
+
+Interpretation: Fresh Produce is only a problem in Koramangala-HSR in the afternoon (8.5% on time there), and everywhere else it does as well as the other categories.
+```
 ```sql
 SELECT CASE WHEN k.category_name = 'Fresh Produce' THEN 'Fresh Produce'
             ELSE 'All other categories' END AS category_group,
@@ -617,15 +635,19 @@ ORDER BY category_group;
 | All other categories | 3646 | 77.4 |
 | Fresh Produce | 1087 | 77.4 |
 
-**H3 — "The three bottleneck patterns explain the fall in compliance between weeks 1–2 and weeks 7–8 in both cities."**
- 
-- Hypothesis: removing the three patterns removes the fall in each city.
-- Test: Part B task 8 (falls computed from unrounded values).
-- Numbers: Mumbai: all orders 80.8% → 66.7% (fall 14.2); outside the three patterns 87.7% → 77.5% (fall 10.2). Bengaluru: all orders 84.9% → 72.6% (fall 12.2); outside the three patterns 89.1% → 78.0% (fall 11.1).
-- Verdict: **Rejected** in both cities (the fall outside the patterns is 5 points or more).
- 
-Interpretation: removing the three patterns takes away only 4.0 of Mumbai's 14.2 points (about 28%) and 1.1 of Bengaluru's 12.2 points (about 9%). A decline of roughly 10 points in Mumbai and 11 in Bengaluru remains that the three fixes will not address. Outside the patterns the mean pick time rises every week (3.13 → 3.94 minutes, weeks 1 to 8) while the mean ride time stays flat (about 5.3), so the remaining decline is network-wide and sits in picking.
- 
+## H3 — "The three bottleneck patterns explain the fall in compliance between weeks 1–2 and weeks 7–8 in both cities."
+```text
+Hypothesis: If I take out the three problem cells, the drop in on-time deliveries between the first two weeks and the last two weeks should mostly disappear in both cities.
+Test: Part B task 8. I compared weeks 1–2 with weeks 7–8 for each city, first with all orders and then without the three problem cells. The falls are worked out from unrounded values.
+Numbers:
+Mumbai, all orders: 80.8% → 66.7%, a fall of 14.2 points.
+Mumbai, without the three cells: 87.7% → 77.5%, a fall of 10.2 points.
+Bengaluru, all orders: 84.9% → 72.6%, a fall of 12.2 points.
+Bengaluru, without the three cells: 89.1% → 78.0%, a fall of 11.1 points.
+Verdict: Rejected for both cities. The fall without the three cells is still 5 points or more.
+
+Interpretation: Removing the three cells takes away only 4.0 of Mumbai's 14.2 points (about 28%) and 1.1 of Bengaluru's 12.2 points (about 9%), so a fall of about 10 points in Mumbai and 11 in Bengaluru is still there, and the three fixes will not solve it. Outside the three cells, the average pick time goes up every week (3.13 to 3.94 minutes from week 1 to week 8) while the average ride time stays about the same (around 5.3 minutes), so the remaining problem is spread across the network and sits in pickin
+ ```
 ### Diagnosis summary
  
 Three of 32 cells account for 13.3% of orders but 40.5% of all late orders (468 of 1,155). (1) Andheri-Bandra West, Evening: 9.2% compliance; picking is slow (+3.73 min); no category is responsible. (2) Whitefield-Marathahalli, Morning: 23.8%; the rider's journey is slow (+2.92 min); no category is responsible. (3) Koramangala-HSR, Afternoon: 59.8%; picking is slow, driven by Fresh Produce (8.5% compliance; 7.52 vs 3.49 pick minutes for other orders). Fresh Produce is not slow elsewhere. The three cells do not explain the whole decline: outside them compliance still fell about 10 points in Mumbai and 11 in Bengaluru between weeks 1–2 and 7–8, with pick time rising weekly, so a network-wide picking issue remains. Priority by late orders recovered: Andheri evening, Whitefield morning, Koramangala afternoon.
@@ -693,14 +715,14 @@ Conclusion: compliance is lowest in the evening peak (hour 18 is the lowest hour
  
 | cluster_name | Morning | Afternoon | Evening | Late night |
 |---|---|---|---|---|
-| Andheri-Bandra West | 78.9% (n=166) | 82.0% (n=205) | 9.2% (n=294) | 79.3% (n=87) † |
-| South Mumbai | 88.8% (n=125) | 94.8% (n=174) | 91.9% (n=260) | 91.1% (n=56) † |
-| Navi Mumbai | 84.4% (n=122) | 80.4% (n=158) | 82.8% (n=238) | 85.9% (n=71) † |
-| Thane-Mulund | 80.0% (n=110) | 82.9% (n=111) | 85.3% (n=177) | 10.2% (n=49) † |
-| Koramangala-HSR | 88.4% (n=172) | 59.8% (n=214) | 83.6% (n=293) | 85.1% (n=94) † |
-| Whitefield-Marathahalli | 23.8% (n=151) | 79.3% (n=174) | 81.0% (n=247) | 81.1% (n=74) † |
-| Indiranagar-CBD | 92.3% (n=156) | 91.0% (n=177) | 89.7% (n=271) | 84.1% (n=82) † |
-| Electronic City-Bannerghatta | 82.3% (n=79) † | 76.0% (n=125) | 81.8% (n=181) | 79.6% (n=54) † |
+| Andheri-Bandra West | 78.9% (n=166) | 82.0% (n=205) | 9.2% (n=294) | 79.3% (n=87)  |
+| South Mumbai | 88.8% (n=125) | 94.8% (n=174) | 91.9% (n=260) | 91.1% (n=56)  |
+| Navi Mumbai | 84.4% (n=122) | 80.4% (n=158) | 82.8% (n=238) | 85.9% (n=71)  |
+| Thane-Mulund | 80.0% (n=110) | 82.9% (n=111) | 85.3% (n=177) | 10.2% (n=49)  |
+| Koramangala-HSR | 88.4% (n=172) | 59.8% (n=214) | 83.6% (n=293) | 85.1% (n=94) |
+| Whitefield-Marathahalli | 23.8% (n=151) | 79.3% (n=174) | 81.0% (n=247) | 81.1% (n=74) |
+| Indiranagar-CBD | 92.3% (n=156) | 91.0% (n=177) | 89.7% (n=271) | 84.1% (n=82)  |
+| Electronic City-Bannerghatta | 82.3% (n=79) † | 76.0% (n=125) | 81.8% (n=181) | 79.6% (n=54) |
  
 † = fewer than 100 orders (not a qualifying cell).
  
