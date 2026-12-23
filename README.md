@@ -153,140 +153,137 @@ Stores with no orders:
 Total orders loaded: 4947
 
 === Task 3: segment_stats ===
-All orders (n, compliance %, mean, std dev, mode): (4947, 58.9, 9.26, 2.08, 9)
-Orders where computed compliant flag disagrees with within_10_min: 1155
+All orders (n, compliance %, mean, std dev, mode): (4947, 76.7, 9.26, 2.08, 9)
+Orders where computed compliant flag disagrees with within_10_min: 0
 === Task 4: segment tables ===
 
 --- By order hour ---
 order_hour                      orders    compl %  mean min  std dev  mode
-6                                   61       60.7      8.95     1.79     9
-7                                  116       62.9      8.84     1.60    10
-8                                  291       59.5      9.27     2.02     9
-9                                  391       58.8      9.32     2.19     9
-10                                 222       55.9      9.35     2.04     9
-11                                 239       61.1      9.03     1.88     9
-12                                 320       60.3      9.09     1.91     8
-13                                 363       61.4      9.08     2.02     9
-14                                 226       64.2      9.05     1.88     9
-15                                 190       62.1      9.14     1.65     9
-16                                 255       53.3      9.45     2.37    10
-17                                 273       55.3      9.49     2.35     8
-18                                 428       57.5      9.41     2.23     9
-19                                 559       58.1      9.43     2.25     9
-20                                 446       55.4      9.39     2.22     8
-21                                 306       62.1      9.23     1.84     9
-22                                 170       62.9      8.99     1.77     9
-23                                  91       57.1      9.30     1.95     9
-Hour with lowest compliance:16 and its value :53.33
-Hour with highest compliance:14 and its value :64.16
+6                                   61       77.0      8.95     1.79     9
+7                                  116       86.2      8.84     1.60    10
+8                                  291       77.0      9.27     2.02     9
+9                                  391       73.9      9.32     2.19     9
+10                                 222       76.6      9.35     2.04     9
+11                                 239       80.3      9.03     1.88     9
+12                                 320       79.7      9.09     1.91     8
+13                                 363       77.7      9.08     2.02     9
+14                                 226       84.1      9.05     1.88     9
+15                                 190       81.6      9.14     1.65     9
+16                                 255       75.3      9.45     2.37    10
+17                                 273       74.7      9.49     2.35     8
+18                                 428       72.9      9.41     2.23     9
+19                                 559       73.2      9.43     2.25     9
+20                                 446       74.7      9.39     2.22     8
+21                                 306       75.8      9.23     1.84     9
+22                                 170       82.9      8.99     1.77     9
+23                                  91       71.4      9.30     1.95     9
+Hour with lowest compliance:18 and its value :72.90
+Hour with highest compliance:7 and its value :86.21
 
 --- By cluster ---
 cluster_name                    orders    compl %  mean min  std dev  mode
-Andheri-Bandra West                752       36.6     10.63     2.62    10
-South Mumbai                       615       76.3      8.27     1.62     8
-Navi Mumbai                        589       63.2      9.01     1.60     9
-Thane-Mulund                       447       55.7      9.32     1.90     9
-Koramangala-HSR                    773       60.9      9.13     2.01     8
-Whitefield-Marathahalli            646       47.1      9.85     2.08     9
-Indiranagar-CBD                    686       75.2      8.46     1.64     9
-Electronic City-Bannerghatta       439       59.2      9.21     1.59     9
+Andheri-Bandra West                752       52.5     10.63     2.62    10
+South Mumbai                       615       92.0      8.27     1.62     8
+Navi Mumbai                        589       82.9      9.01     1.60     9
+Thane-Mulund                       447       75.2      9.32     1.90     9
+Koramangala-HSR                    773       78.3      9.13     2.01     8
+Whitefield-Marathahalli            646       67.2      9.85     2.08     9
+Indiranagar-CBD                    686       89.9      8.46     1.64     9
+Electronic City-Bannerghatta       439       80.0      9.21     1.59     9
 
 --- By category ---
 category_name                   orders    compl %  mean min  std dev  mode
-Fresh Produce                     1158       55.5      9.41     2.21     9
-Dairy and Eggs                     923       58.9      9.24     2.03     9
-Snacks and Beverages              1012       62.4      9.11     2.09     9
-Staples and Grains                 779       57.3      9.31     1.96     9
-Personal Care                      523       64.1      9.10     2.01     9
-Home and Cleaning                  552       57.4      9.36     2.08     9
+Fresh Produce                     1158       73.1      9.41     2.21     9
+Dairy and Eggs                     923       77.4      9.24     2.03     9
+Snacks and Beverages              1012       78.3      9.11     2.09     9
+Staples and Grains                 779       76.0      9.31     1.96     9
+Personal Care                      523       80.7      9.10     2.01     9
+Home and Cleaning                  552       77.0      9.36     2.08     9
 
 --- By day part ---
 day_part                        orders    compl %  mean min  std dev  mode
-Morning                           1081       58.9      9.24     2.04     9
-Afternoon                         1338       61.7      9.08     1.90     9
-Evening                           1961       56.3      9.43     2.27     9
-Late night                         567       61.6      9.17     1.84     9
+Morning                           1081       76.8      9.24     2.04     9
+Afternoon                         1338       80.3      9.08     1.90     9
+Evening                           1961       73.9      9.43     2.27     9
+Late night                         567       77.2      9.17     1.84     9
 
 === Task 5: cells (cluster, day part) ===
-Andheri-Bandra West            Morning         166       61.4      9.00     1.77     9
-Andheri-Bandra West            Afternoon       205       56.6      9.12     1.68    10
-Andheri-Bandra West            Evening         294        1.4     13.04     1.83    13
-Andheri-Bandra West            Late night       87       60.9      9.14     1.72     9
-South Mumbai                   Morning         125       69.6      8.46     1.71     9
-South Mumbai                   Afternoon       174       78.7      8.10     1.60     8
-South Mumbai                   Evening         260       76.9      8.26     1.59     8
-South Mumbai                   Late night       56       80.4      8.45     1.55     9
-Navi Mumbai                    Morning         122       62.3      9.07     1.50     9
-Navi Mumbai                    Afternoon       158       57.6      9.17     1.61     8
-Navi Mumbai                    Evening         238       65.1      8.96     1.60     9
-Navi Mumbai                    Late night       71       70.4      8.72     1.65     9
-Thane-Mulund                   Morning         110       60.0      9.11     1.60     9
-Thane-Mulund                   Afternoon       111       62.2      8.98     1.67     9
-Thane-Mulund                   Evening         177       62.1      8.90     1.61     9
-Thane-Mulund                   Late night       49        8.2     12.08     1.64    11
-Koramangala-HSR                Morning         172       66.9      8.79     1.53     9
-Koramangala-HSR                Afternoon       214       47.2      9.99     2.58     8
-Koramangala-HSR                Evening         293       66.2      8.78     1.73     8
-Koramangala-HSR                Late night       94       64.9      8.94     1.43     8
-Whitefield-Marathahalli        Morning         151       15.9     11.90     2.22    12
-Whitefield-Marathahalli        Afternoon       174       58.6      9.22     1.63     9
-Whitefield-Marathahalli        Evening         247       53.4      9.26     1.57    10
-Whitefield-Marathahalli        Late night       74       62.2      9.09     1.47     9
-Indiranagar-CBD                Morning         156       78.2      8.29     1.54     8
-Indiranagar-CBD                Afternoon       177       76.3      8.55     1.62     9
-Indiranagar-CBD                Evening         271       74.2      8.45     1.66     8
-Indiranagar-CBD                Late night       82       70.7      8.61     1.77     8
-Electronic City-Bannerghatta   Morning          79       57.0      9.22     1.65     9
-Electronic City-Bannerghatta   Afternoon       125       59.2      9.34     1.63     9
-Electronic City-Bannerghatta   Evening         181       60.2      9.10     1.58     9
-Electronic City-Bannerghatta   Late night       54       59.3      9.24     1.43     9
+Andheri-Bandra West            Morning         166       78.9      9.00     1.77     9
+Andheri-Bandra West            Afternoon       205       82.0      9.12     1.68    10
+Andheri-Bandra West            Evening         294        9.2     13.04     1.83    13
+Andheri-Bandra West            Late night       87       79.3      9.14     1.72     9
+South Mumbai                   Morning         125       88.8      8.46     1.71     9
+South Mumbai                   Afternoon       174       94.8      8.10     1.60     8
+South Mumbai                   Evening         260       91.9      8.26     1.59     8
+South Mumbai                   Late night       56       91.1      8.45     1.55     9
+Navi Mumbai                    Morning         122       84.4      9.07     1.50     9
+Navi Mumbai                    Afternoon       158       80.4      9.17     1.61     8
+Navi Mumbai                    Evening         238       82.8      8.96     1.60     9
+Navi Mumbai                    Late night       71       85.9      8.72     1.65     9
+Thane-Mulund                   Morning         110       80.0      9.11     1.60     9
+Thane-Mulund                   Afternoon       111       82.9      8.98     1.67     9
+Thane-Mulund                   Evening         177       85.3      8.90     1.61     9
+Thane-Mulund                   Late night       49       10.2     12.08     1.64    11
+Koramangala-HSR                Morning         172       88.4      8.79     1.53     9
+Koramangala-HSR                Afternoon       214       59.8      9.99     2.58     8
+Koramangala-HSR                Evening         293       83.6      8.78     1.73     8
+Koramangala-HSR                Late night       94       85.1      8.94     1.43     8
+Whitefield-Marathahalli        Morning         151       23.8     11.90     2.22    12
+Whitefield-Marathahalli        Afternoon       174       79.3      9.22     1.63     9
+Whitefield-Marathahalli        Evening         247       81.0      9.26     1.57    10
+Whitefield-Marathahalli        Late night       74       81.1      9.09     1.47     9
+Indiranagar-CBD                Morning         156       92.3      8.29     1.54     8
+Indiranagar-CBD                Afternoon       177       91.0      8.55     1.62     9
+Indiranagar-CBD                Evening         271       89.7      8.45     1.66     8
+Indiranagar-CBD                Late night       82       84.1      8.61     1.77     8
+Electronic City-Bannerghatta   Morning          79       82.3      9.22     1.65     9
+Electronic City-Bannerghatta   Afternoon       125       76.0      9.34     1.63     9
+Electronic City-Bannerghatta   Evening         181       81.8      9.10     1.58     9
+Electronic City-Bannerghatta   Late night       54       79.6      9.24     1.43     9
 Cells total: 32
 Qualifying cells (>= 100 orders): 23
-[('Andheri-Bandra West', 'Evening')]
-[('Andheri-Bandra West', 'Evening'), ('Whitefield-Marathahalli', 'Morning')]
-[('Andheri-Bandra West', 'Evening'), ('Whitefield-Marathahalli', 'Morning'), ('Koramangala-HSR', 'Afternoon')]
 
 Three bottleneck patterns (lowest compliance among qualifying cells):
-  rank 1: Andheri-Bandra West / Evening  orders=294  compliance=1.4%  late orders=267
-  rank 2: Whitefield-Marathahalli / Morning  orders=151  compliance=15.9%  late orders=115
-  rank 3: Koramangala-HSR / Afternoon  orders=214  compliance=47.2%  late orders=86
-Lowest-compliance NON-qualifying cell: Thane-Mulund / Late night  orders=49  compliance=8.2%
+  rank 1: Andheri-Bandra West / Evening  orders=294  compliance=9.2%  late orders=267
+  rank 2: Whitefield-Marathahalli / Morning  orders=151  compliance=23.8%  late orders=115
+  rank 3: Koramangala-HSR / Afternoon  orders=214  compliance=59.8%  late orders=86
+Lowest-compliance NON-qualifying cell: Thane-Mulund / Late night  orders=49  compliance=10.2%
 
 === Task 6: Python side of the SQL reconciliation table ===
 Total late orders (all): 1155
 cluster                        day_part     orders    compl %   late
-Andheri-Bandra West            Evening         294        1.4    267
-Whitefield-Marathahalli        Morning         151       15.9    115
-Koramangala-HSR                Afternoon       214       47.2     86
+Andheri-Bandra West            Evening         294        9.2    267
+Whitefield-Marathahalli        Morning         151       23.8    115
+Koramangala-HSR                Afternoon       214       59.8     86
 
 === Task 7: stage and category diagnosis ===
 All orders: mean pick = 3.86, mean ride = 5.40
 
 Pattern 1: Andheri-Bandra West / Evening
   mean pick = 7.59 (excess +3.73); mean ride = 5.45 (excess +0.05) -> stage: picking
-  Fresh Produce          orders=  71  compliance=  1.4%  gap=  -0.0
-  Dairy and Eggs         orders=  46  compliance=  2.2%  gap=  -0.8
-  Snacks and Beverages   orders=  61  compliance=  3.3%  gap=  -1.9
-  Staples and Grains     orders=  44  compliance=  0.0%  gap=   1.4
-  Personal Care          orders=  36  compliance=  0.0%  gap=   1.4
-  Home and Cleaning      orders=  36  compliance=  0.0%  gap=   1.4
+  Fresh Produce          orders=  71  compliance=  9.9%  gap=  -0.7
+  Dairy and Eggs         orders=  46  compliance=  6.5%  gap=   2.7
+  Snacks and Beverages   orders=  61  compliance=  6.6%  gap=   2.6
+  Staples and Grains     orders=  44  compliance=  9.1%  gap=   0.1
+  Personal Care          orders=  36  compliance= 11.1%  gap=  -1.9
+  Home and Cleaning      orders=  36  compliance= 13.9%  gap=  -4.7
   category-driven: no
 
 Pattern 2: Whitefield-Marathahalli / Morning
   mean pick = 3.58 (excess -0.28); mean ride = 8.32 (excess +2.92) -> stage: riding
-  Fresh Produce          orders=  37  compliance= 24.3%  gap=  -8.4
-  Dairy and Eggs         orders=  34  compliance= 11.8%  gap=   4.1
-  Snacks and Beverages   orders=  34  compliance= 11.8%  gap=   4.1
+  Fresh Produce          orders=  37  compliance= 29.7%  gap=  -5.9
+  Dairy and Eggs         orders=  34  compliance= 20.6%  gap=   3.3
+  Snacks and Beverages   orders=  34  compliance= 20.6%  gap=   3.3
   category-driven: no
 
 Pattern 3: Koramangala-HSR / Afternoon
   mean pick = 4.83 (excess +0.97); mean ride = 5.16 (excess -0.25) -> stage: picking
-  Fresh Produce          orders=  71  compliance=  2.8%  gap=  44.4
-  Dairy and Eggs         orders=  32  compliance= 68.8%  gap= -21.6
-  Snacks and Beverages   orders=  42  compliance= 71.4%  gap= -24.2
-  Staples and Grains     orders=  24  compliance= 54.2%  gap=  -7.0
-  Personal Care          orders=  20  compliance= 80.0%  gap= -32.8
-  Home and Cleaning      orders=  25  compliance= 72.0%  gap= -24.8
+  Fresh Produce          orders=  71  compliance=  8.5%  gap=  51.4
+  Dairy and Eggs         orders=  32  compliance= 90.6%  gap= -30.8
+  Snacks and Beverages   orders=  42  compliance= 88.1%  gap= -28.3
+  Staples and Grains     orders=  24  compliance= 75.0%  gap= -15.2
+  Personal Care          orders=  20  compliance= 95.0%  gap= -35.2
+  Home and Cleaning      orders=  25  compliance= 76.0%  gap= -16.2
   category-driven: yes
   Fresh Produce: mean pick = 7.52 vs mean pick of the cell's other orders = 3.49
 
@@ -300,20 +297,43 @@ Bengaluru
   all orders                   weeks 1-2: n= 562,  84.9%   weeks 7-8: n= 698,  72.6%   fall = 12.2 pts
   outside the three patterns   weeks 1-2: n= 475,  89.1%   weeks 7-8: n= 590,  78.0%   fall = 11.1 pts
 
+Outside the three patterns: mean pick / ride minutes by week
+ week  orders  mean pick  mean ride   compl %
+    1     483       3.13       5.30      88.8
+    2     504       3.27       5.27      87.9
+    3     509       3.36       5.27      87.6
+    4     533       3.45       5.41      84.4
+    5     544       3.67       5.32      86.0
+    6     578       3.69       5.21      83.2
+    7     555       3.87       5.43      76.9
+    8     582       3.94       5.29      78.5
+
 === Pattern Table Rows ===
 Share of all late orders in the three patterns: 468 / 1155 = 40.5%
 Share of all orders in the three patterns: 659 / 4947 = 13.3%
 B = compliance of orders outside the three patterns: 4288 orders, 83.9785% -> 84.0%
-Expected gain Andheri-Bandra West / Evening: 294 x (83.9785 - 1.3605) / 100 = 242.90 -> 243
-Expected gain Whitefield-Marathahalli / Morning: 151 x (83.9785 - 15.8940) / 100 = 102.81 -> 103
-Expected gain Koramangala-HSR / Afternoon: 214 x (83.9785 - 47.1963) / 100 = 78.71 -> 79
+Expected gain Andheri-Bandra West / Evening: 294 x (83.9785 - 9.1837) / 100 = 219.90 -> 220
+Expected gain Whitefield-Marathahalli / Morning: 151 x (83.9785 - 23.8411) / 100 = 90.81 -> 91
+Expected gain Koramangala-HSR / Afternoon: 214 x (83.9785 - 59.8131) / 100 = 51.71 -> 52
 
 D1-H2 (Python version): outside the Koramangala-HSR / Afternoon cell
   Fresh Produce: orders=1087, compliance=77.4%
   All other:     orders=3646, compliance=77.4%
   Difference (other - Fresh Produce) = 0.1 points
 ```
-PART C
+### Reconciliation with SQL (task 6)
+
+SQL figures come from C5 (orders, compliance) and C9 (late orders).
+
+| cell | orders (Python) | orders (SQL) | compliance % (Python) | compliance % (SQL) | late orders (Python) | late orders (SQL) | match |
+|---|---|---|---|---|---|---|---|
+| Andheri-Bandra West / Evening | 294 | 294 | 9.2 | 9.2 | 267 | 267 | yes |
+| Whitefield-Marathahalli / Morning | 151 | 151 | 23.8 | 23.8 | 115 | 115 | yes |
+| Koramangala-HSR / Afternoon | 214 | 214 | 59.8 | 59.8 | 86 | 86 | yes |
+
+The hour, cluster and category tables in Part B also agree with C2, C3 and C4 row for row (same order counts, compliance and mean delivery minutes).
+
+## Part C
 ### C1 — By City
 ```sql
 SELECT c.city,
@@ -429,8 +449,9 @@ FROM ranked
 | 'Andheri-Bandra West'     | 'Evening'   | 294    | '9.2'          | 1   |
 | 'Whitefield-Marathahalli' | 'Morning'   | 151    | '23.8'         | 2   |
 | 'Koramangala-HSR'         | 'Afternoon' | 214    | '59.8'         | 3   |
+### C6 — worst cluster in each city.
 ```sql
-C6 — worst cluster in each city.
+
  with clusterinfo As 
  (SELECT c.cluster_name,c.city,
            COUNT(*) AS orders,
@@ -453,7 +474,7 @@ ORDER BY city;
 | 'Bengaluru' | 'Whitefield-Marathahalli' | 646    | '67.2'         |
 | 'Mumbai'    | 'Andheri-Bandra West'     | 752    | '52.5'         |
 
-C7 stores far below the network
+### C7 stores far below the network
 ```sql
 with storeinfo as(
     Select d.store_id,d.store_name, COUNT(*) AS orders,
@@ -473,7 +494,7 @@ ORDER BY compliance_pct ASC;
 | 1          | 'Andheri West DS-1' | 339    | '52.2'         |
 | 2          | 'Bandra West DS-2'  | 413    | '52.8'         |
 
--- C8 Weekly trend 
+### -- C8 Weekly trend 
 ```sql
 SELECT c.city,order_week,
        COUNT(*) AS orders,
@@ -505,7 +526,7 @@ ORDER BY city,order_week;
 | 'Mumbai'    | 8          | 322    | '70.5'         |
 
 
--- C9 where the late orders are
+### C9 where the late orders are
 ```sql
 SELECT c.cluster_name, o.day_part,
        COUNT(*) AS late_orders,
