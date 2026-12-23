@@ -180,4 +180,18 @@ FROM orders;
 -- C10b
 CREATE INDEX idx_orders_store_hour ON orders (store_id, order_hour);
 SHOW INDEX FROM orders;
+-- =====================  PART D  =====================
 
+-- D1-H2  Fresh Produce vs all other orders, both outside Koramangala-HSR / Afternoon
+SELECT CASE WHEN k.category_name = 'Fresh Produce' THEN 'Fresh Produce'
+            ELSE 'All other categories' END AS category_group,
+       COUNT(*) AS orders,
+       ROUND(100.0 * SUM(o.within_10_min) / COUNT(*), 1) AS compliance_pct
+FROM orders o
+JOIN dark_stores d ON o.store_id = d.store_id
+JOIN clusters c ON d.cluster_id = c.cluster_id
+JOIN categories k ON o.category_id = k.category_id
+WHERE NOT (c.cluster_name = 'Koramangala-HSR' AND o.day_part = 'Afternoon')
+GROUP BY CASE WHEN k.category_name = 'Fresh Produce' THEN 'Fresh Produce'
+              ELSE 'All other categories' END
+ORDER BY category_group;
