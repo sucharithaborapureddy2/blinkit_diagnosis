@@ -1,6 +1,5 @@
 from generate_data import build_dataset
-from tabulate import tabulate
-import pandas as pd
+
 data = build_dataset()
 #load the data into tables
 orders = data["orders"]
@@ -311,7 +310,16 @@ for city in ["Mumbai", "Bengaluru"]:
         e, l = pct(early), pct(late)
         print("  {:<28} weeks 1-2: n={:>4}, {:>5.1f}%   weeks 7-8: n={:>4}, {:>5.1f}%   fall = {:.1f} pts".format(
             label, len(early), e, len(late), l, e - l))
-
+# Which stage drives the decline that remains outside the three patterns?
+print()
+print("Outside the three patterns: mean pick / ride minutes by week")
+outside_all = [r for r in rows if (r["cluster_name"], r["day_part"]) not in threeCells]
+by_week = group_by_field(outside_all, "order_week")
+print("{:>5} {:>7} {:>10} {:>10} {:>9}".format("week", "orders", "mean pick", "mean ride", "compl %"))
+for w in sorted(by_week):
+    print("{:>5} {:>7} {:>10.2f} {:>10.2f} {:>9.1f}".format(
+        w, len(by_week[w]), mean_of(by_week[w], "pick_minutes"),
+        mean_of(by_week[w], "ride_minutes"), pct(by_week[w])))
 
 # ===== Extra numbers used by Part D (all derived here, nothing typed in) ===
 print()
