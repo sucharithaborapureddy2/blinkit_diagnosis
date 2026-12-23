@@ -183,7 +183,7 @@ for _ in range(3):
             best = key
     minimal3.append(best)
     remaining.remove(best)
-    print(minimal3)
+   
 print()
 print("Three bottleneck patterns (lowest compliance among qualifying cells):")
 late_of = {}
